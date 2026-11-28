@@ -10,8 +10,7 @@ connexion.row_factory = sqlite3.Row      # juste après connect()
 connexion.execute("PRAGMA foreign_keys = ON") # à refaire à chaque connexion
 
 curseur = connexion.execute("SELECT nom, ville FROM clients ORDER BY nom")
-for ligne in connexion.execute("SELECT nom, ville FROM clients"):
-    print(ligne["nom"], ligne["ville"])
+
 lignes = curseur.fetchall()
 
 print(lignes)
