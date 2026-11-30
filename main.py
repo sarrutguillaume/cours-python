@@ -2,9 +2,18 @@ import sqlite3
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
 
 CHEMIN_BASE = Path(__file__).parent / "boutique.db"
+
 app = FastAPI(title="API de la boutique")
+
+
+class NouveauClient(BaseModel):
+    nom: str
+    email: str
+    ville: str
+
 
 def ouvrir_connexion():
     connexion = sqlite3.connect(CHEMIN_BASE)
@@ -12,21 +21,23 @@ def ouvrir_connexion():
     connexion.execute("PRAGMA foreign_keys = ON")
     return connexion
 
+
 @app.get("/")
 def accueil():
     return {"message": "Bienvenue sur l'API de la boutique"}
 
-@app.get("/bonjour/{prenom}")
 
+@app.get("/bonjour/{prenom}")
 def bonjour(prenom: str):
-    return {"message" : f"Bonjour {prenom} !"}
+    return {"message": f"Bonjour {prenom} !"}
+
 
 @app.get("/clients")
 def liste_clients():
     connexion = ouvrir_connexion()
-    lignes = connexion.execute("SELECT nom, id, ville FROM clients ORDER BY nom DESC").fetchall()      # 1. la requête : id, nom, ville, triés par nom
+    lignes = connexion.execute("SELECT id, nom, ville FROM clients ORDER BY nom").fetchall()
     connexion.close()
-    return [dict(ligne) for ligne in lignes]                                    # 2. une liste de dictionnaires
+    return [dict(ligne) for ligne in lignes]
 
 
 @app.get("/clients/{client_id}")
@@ -37,7 +48,26 @@ def un_client(client_id: int):
         (client_id,),
     ).fetchone()
     connexion.close()
-
     if ligne is None:
         raise HTTPException(status_code=404, detail=f"Client {client_id} introuvable")
     return dict(ligne)
+
+
+@app.post("/clients", status_code=201)
+def creer_client(client: NouveauClient):
+    connexion = ouvrir_connexion()
+    try:
+        curseur = connexion.execute(
+            "INSERT INTO clients (nom, email, ville) VALUES (?, ?, ?)",
+            (client.nom, client.email, client.ville),
+        )
+        connexion.commit()
+        nouvel_id = curseur.lastrowid
+    except sqlite3.IntegrityError:
+        connexion.close()
+        raise HTTPException(
+            status_code=409,
+            detail=f"Un client avec l'e-mail {client.email} existe déjà",
+        )
+    connexion.close()
+    return {"id": nouvel_id, "nom": client.nom, "ville": client.ville}
