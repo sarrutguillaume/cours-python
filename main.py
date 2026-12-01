@@ -71,3 +71,16 @@ def creer_client(client: NouveauClient):
         )
     connexion.close()
     return {"id": nouvel_id, "nom": client.nom, "ville": client.ville}
+
+@app.get("/clients/{client_id}/commandes")
+def commandes_client(client_id: int):
+    un_client(client_id) #le raise permet de renvoyer l'erreur 404 si le client est introuvable. connexion ouverte et fermée.
+    connexion = ouvrir_connexion() 
+    lignes = connexion.execute(
+        "SELECT id, date_commande, montant FROM commandes WHERE client_id = ?", #récupération des commandes
+        (client_id,),
+        ).fetchall()                               #objet en sqlite3
+    commandes = [dict(ligne) for ligne in lignes] #conversion en dictionnaire
+    connexion.close()                               #fermeture de connexion. pas de fuite
+
+    return commandes
