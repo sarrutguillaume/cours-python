@@ -5,6 +5,7 @@ boutique.db
 rapport.csv
 rapport.json
 rapport_sql.csv
+rapport*.csv
 
 # Cache Python
 __pycache__/
