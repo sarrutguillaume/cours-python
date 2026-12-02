@@ -6,6 +6,7 @@ rapport.csv
 rapport.json
 rapport_sql.csv
 rapport*.csv
+ANTHROPIC_API_KEY=sk-ant-ta-cle-ici.env
 
 # Cache Python
 __pycache__/
