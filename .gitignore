@@ -6,6 +6,7 @@ rapport.csv
 rapport.json
 rapport_sql.csv
 rapport*.csv
+# Secrets
 .env
 
 # Cache Python

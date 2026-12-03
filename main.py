@@ -1,8 +1,10 @@
 import sqlite3
 from pathlib import Path
-
+from analyse import analyser_commandes
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+from dotenv import load_dotenv
+load_dotenv()
 
 CHEMIN_BASE = Path(__file__).parent / "boutique.db"
 
@@ -84,3 +86,8 @@ def commandes_client(client_id: int):
     connexion.close()                               #fermeture de connexion. pas de fuite
 
     return commandes
+
+@app.get("/clients/{client_id}/analyse")
+def analyse_client(client_id: int):
+    commandes = commandes_client(client_id)
+    return analyser_commandes(commandes)

@@ -9,7 +9,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # 4. Copier le code de l'application et la base
-COPY main.py boutique.db ./
+COPY main.py analyse.py boutique.db ./
 
 # 5. La commande lancée au démarrage du conteneur
 CMD ["fastapi", "run", "main.py", "--port", "8000"]
