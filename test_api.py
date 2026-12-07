@@ -2,8 +2,26 @@ from fastapi.testclient import TestClient
 
 from main import app
 
+import sqlite3
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+import main
+from main import app
+
 client = TestClient(app)
 
+@pytest.fixture
+def base_test(tmp_path, monkeypatch):
+    chemin = tmp_path / "test.db"
+    connexion = sqlite3.connect(chemin)
+    schema = (Path(__file__).parent / "schema.sql").read_text(encoding="utf-8")
+    connexion.executescript(schema)
+    connexion.close()
+    monkeypatch.setattr(main, "CHEMIN_BASE", chemin)
+    return chemin
 
 def test_accueil():
     reponse = client.get("/")
@@ -39,3 +57,14 @@ def test_mode_demo():
 def test_envoi_client_sans_ville():
     reponse = client.post("/clients", json={"nom": "Aramis", "email": "aramis@mail.fr"})
     assert reponse.status_code == 422 
+    
+
+def test_creation_client(base_test):
+    reponse = client.post("/clients/", json={"nom": "Aramis", "email": "aramis@mail.fr", "ville" : "Paris"})
+    assert reponse.status_code == 201
+    assert reponse.json()["id"] == 6
+    
+
+def test_creation_client_email_deja_utilise(base_test):
+    reponse = client.post("/clients/", json={"nom": "Aramis", "email": "dupont@mail.fr", "ville" : "Paris"})
+    assert reponse.status_code == 409
