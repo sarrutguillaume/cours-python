@@ -10,6 +10,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # 4. Copier le code de l'application et la base
 COPY main.py analyse.py boutique.db ./
+COPY front ./front
 
 # 5. La commande lancée au démarrage du conteneur
 CMD ["fastapi", "run", "main.py", "--port", "8000"]

@@ -3,6 +3,7 @@ from pathlib import Path
 from analyse import analyser_commandes
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
 load_dotenv()
 
@@ -37,7 +38,7 @@ def bonjour(prenom: str):
 @app.get("/clients")
 def liste_clients():
     connexion = ouvrir_connexion()
-    lignes = connexion.execute("SELECT id, nom, ville FROM clients ORDER BY nom").fetchall()
+    lignes = connexion.execute("SELECT cl.id, cl.nom, cl.ville, COALESCE(sum(co.montant), 0) AS total  FROM clients AS cl LEFT JOIN commandes AS co ON cl.id = co.client_id GROUP BY cl.id, cl.nom, cl.ville ORDER BY cl.nom COLLATE NOCASE").fetchall()
     connexion.close()
     return [dict(ligne) for ligne in lignes]
 
@@ -91,3 +92,6 @@ def commandes_client(client_id: int):
 def analyse_client(client_id: int):
     commandes = commandes_client(client_id)
     return analyser_commandes(commandes)
+
+
+app.mount("/app", StaticFiles(directory=Path(__file__).parent / "front", html=True), name="front")

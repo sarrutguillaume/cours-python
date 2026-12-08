@@ -1,12 +1,23 @@
 const bouton = document.getElementById("bouton-actualiser");
 const titre = document.querySelector("h2");
-const clients = [
-    { nom: "Dupont", ville: "Nice", total: 75.0 },
-    { nom: "Martin", ville: "Antibes", total: 150.5 },
-    { nom: "Durand", ville: "Nice", total: 0 },
-];
-
 const corps = document.getElementById("corps-tableau");
+async function chargerClients() {
+    try {
+        const reponse = await fetch("/clients");
+        if (!reponse.ok) {
+            throw new Error(`Erreur ${reponse.status}`);
+        }
+        const clients = await reponse.json();
+        afficherClients(clients);
+        const maintenant = new Date().toLocaleTimeString("fr-FR");
+        
+
+    } catch (erreur) {
+        titre.textContent = "Impossible de charger les clients";
+        console.error(erreur);
+    }
+}
+
 
 function afficherClients(liste) {
     corps.innerHTML = "";                        // vider le tableau
@@ -25,15 +36,15 @@ function afficherClients(liste) {
             <td>${client.ville}</td>
         `;
         corps.appendChild(ligne);                // ajouter la ligne au tableau
+    
     }
 }
 
-afficherClients(clients);
+
+chargerClients();
 let compteur = 0;
 bouton.addEventListener("click", function () {
-    clients.push({nom: "Durand", ville: "Nice", total: 0});
-    afficherClients(clients);
-    const maintenant = new Date().toLocaleTimeString("fr-FR");
+    chargerClients(); 
     titre.textContent = `Clients (mis à jour à ${maintenant})`;
     compteur += 1;
     bouton.textContent = `Actualiser (${compteur})`;
@@ -41,7 +52,6 @@ bouton.addEventListener("click", function () {
         console.log(`Compteur : 1 clic`);
     } else {
         console.log(`Compteur : ${compteur} clics`);
-    }
-    
+    };   
 });
 
