@@ -61,6 +61,8 @@ Puis ouvrir **http://127.0.0.1:8000/docs**.
 py -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
+python -m pytest
 python init_db.py
 fastapi dev main.py
 ```
