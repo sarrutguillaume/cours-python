@@ -4,12 +4,19 @@ from analyse import analyser_commandes
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 load_dotenv()
 
 CHEMIN_BASE = Path(__file__).parent / "boutique.db"
 
 app = FastAPI(title="API de la boutique")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://127.0.0.1:5500", "http://localhost:5173"],
+    allow_methods=["GET", "POST"],
+
+)
 
 
 class NouveauClient(BaseModel):

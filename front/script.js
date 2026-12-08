@@ -1,9 +1,10 @@
 const bouton = document.getElementById("bouton-actualiser");
 const titre = document.querySelector("h2");
 const corps = document.getElementById("corps-tableau");
+const API = "http://127.0.0.1:8000";
 async function chargerClients() {
     try {
-        const reponse = await fetch("/clients");
+        const reponse = await fetch(`${API}/clients`);
         if (!reponse.ok) {
             throw new Error(`Erreur ${reponse.status}`);
         }
